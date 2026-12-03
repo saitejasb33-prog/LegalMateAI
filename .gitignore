@@ -1,0 +1,41 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node & Frontend Build Artifacts
+web/node_modules/
+web/dist/
+
+# Secrets & Local Runtime Config
+.env
+.env.local
+config/.runtime_settings.json
+backend/secrets/*.key
+*.key
+*.pem
+
+# Local Databases, Auth & Private Runtime Data
+chroma_db/
+data/auth/
+data/users/
+data/processed/
+data/conversations/
+data/raw_docs/**/*.pdf
+!data/raw_docs/**/.gitkeep
+
+# Logs & OS Artifacts
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml
