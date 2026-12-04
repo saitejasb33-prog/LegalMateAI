@@ -14,10 +14,13 @@ from dotenv import dotenv_values, load_dotenv, set_key, unset_key
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = BASE_DIR / ".env"
 CONFIG_DIR = BASE_DIR / "config"
-RUNTIME_SETTINGS_PATH = CONFIG_DIR / ".runtime_settings.json"
+RUNTIME_SETTINGS_PATH = Path(
+    os.getenv("LEGALMATE_RUNTIME_SETTINGS_PATH") or (CONFIG_DIR / ".runtime_settings.json")
+)
 
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("LEGALMATE_DATA_DIR") or (BASE_DIR / "data"))
 RAW_DOCS_DIR = DATA_DIR / "raw_docs"
+DEFAULT_CORPUS_DIR = BASE_DIR / "default_corpus"
 PROCESSED_DIR = DATA_DIR / "processed"
 CONVERSATIONS_DIR = DATA_DIR / "conversations"
 AUTH_DIR = DATA_DIR / "auth"
@@ -25,7 +28,7 @@ AUTH_DB_PATH = AUTH_DIR / "users.db"
 USERS_DATA_DIR = DATA_DIR / "users"
 BACKEND_SECRETS_DIR = BASE_DIR / "backend" / "secrets"
 DEFAULT_GROK_KEY_PATH = BACKEND_SECRETS_DIR / "grok.key"
-CHROMA_DIR = BASE_DIR / "chroma_db"
+CHROMA_DIR = Path(os.getenv("LEGALMATE_CHROMA_DIR") or (BASE_DIR / "chroma_db"))
 CLAUSES_INDEX_PATH = PROCESSED_DIR / "clauses_index.json"
 DOCUMENTS_REGISTRY_PATH = PROCESSED_DIR / "documents_registry.json"
 

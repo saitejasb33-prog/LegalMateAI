@@ -298,13 +298,16 @@ def create_app(
     def get_optional_user(token: Optional[str] = Depends(_extract_token)) -> Optional[UserProfile]:
         return auth.verify_session_token(token)
 
+    is_cross_origin_https = frontend_origin.startswith("https://")
+
     def _set_session_cookie(response: Response, token: str, max_age: int) -> None:
         response.set_cookie(
             key=SESSION_COOKIE_NAME,
             value=token,
             max_age=max_age,
             httponly=True,
-            samesite="lax",
+            samesite="none" if is_cross_origin_https else "lax",
+            secure=is_cross_origin_https,
             path="/",
         )
 

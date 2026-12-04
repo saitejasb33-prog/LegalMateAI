@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import shutil
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -12,6 +13,7 @@ from backend.chat_engine import ChatEngine
 from backend.conversation_memory import ConversationMemoryManager
 from config.settings import (
     CLAUSES_INDEX_PATH,
+    DEFAULT_CORPUS_DIR,
     DOCUMENTS_REGISTRY_PATH,
     LEGAL_CATEGORIES,
     RAW_DOCS_DIR,
@@ -109,9 +111,26 @@ class UserWorkspaceManager:
             owner_id="system",
         )
 
+    def _seed_bundled_default_corpus(self) -> None:
+        """Copy bundled official PDFs into system_raw_docs_dir when a fresh volume is mounted."""
+        if self.system_raw_docs_dir != RAW_DOCS_DIR or not DEFAULT_CORPUS_DIR.exists():
+            return
+        self.system_raw_docs_dir.mkdir(parents=True, exist_ok=True)
+        for category in LEGAL_CATEGORIES:
+            src_dir = DEFAULT_CORPUS_DIR / category
+            dst_dir = self.system_raw_docs_dir / category
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            if not src_dir.exists():
+                continue
+            for src_pdf in sorted(src_dir.glob("*.pdf")):
+                dst_pdf = dst_dir / src_pdf.name
+                if not dst_pdf.exists():
+                    shutil.copy2(src_pdf, dst_pdf)
+
     def sync_system_corpus(self, max_mb: Optional[int] = None) -> Dict[str, int]:
         """Index any new/changed PDFs found under system_raw_docs_dir/<category>/ into owner_id='system'."""
         stats = {"indexed": 0, "skipped": 0, "removed": 0, "errors": 0}
+        self._seed_bundled_default_corpus()
         if not self.system_raw_docs_dir.exists():
             return stats
 

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, User } from "lucide-react";
 import { BrandLogo, HeroBackdrop } from "../components/AmbientVisuals";
 import { useAuth } from "../context/AuthContext";
-import { apiFetch } from "../lib/api";
+import { apiFetch, apiUrl } from "../lib/api";
 
 function GoogleIcon() {
   return (
@@ -127,7 +127,7 @@ export function AuthPage({ mode = "login" }) {
       setShowOauthNotice(true);
       return;
     }
-    window.location.href = "/api/auth/google/start";
+    window.location.href = apiUrl("/api/auth/google/start");
   };
 
   return (

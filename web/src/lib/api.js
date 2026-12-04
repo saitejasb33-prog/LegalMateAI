@@ -1,10 +1,19 @@
 /** API client & SSE streaming helper for LegalMateAI FastAPI backend. */
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export function apiUrl(path) {
+  if (!path) return API_BASE || "/";
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
+
 export async function apiFetch(path, options = {}) {
   const { body, headers = {}, ...rest } = options;
   const isFormData = body instanceof FormData;
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     credentials: "include",
     ...rest,
     headers: {
@@ -30,7 +39,7 @@ export async function apiFetch(path, options = {}) {
 }
 
 export async function streamSSE(path, body, { onChunk, onDone, onError, signal }) {
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
